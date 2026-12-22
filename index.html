@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Вход через Telegram</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;font:17px/1.45 system-ui,sans-serif;background:Canvas;color:CanvasText;text-align:center}
+main{padding:24px;max-width:340px}
+.i{font-size:64px;line-height:1}
+h1{font-size:22px;margin:16px 0 8px}
+p{margin:0 0 20px}
+.b{display:block;padding:16px;border-radius:14px;background:#0071b8;color:#fff;font-weight:600;text-decoration:none}
+.b:focus-visible{outline:3px solid CanvasText;outline-offset:3px}
+small{display:block;margin-top:18px}
+small a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<div class="i" aria-hidden="true">🎁</div>
+<h1 id="h">Остался один шаг</h1>
+<p id="p">Откройте Telegram и подтвердите вход кнопкой <b>Log in</b>.</p>
+<a class="b" id="b" hidden>Открыть Telegram</a>
+<small id="s" hidden>Не открылось? <a id="a">Попробуйте так</a> или вернитесь в бота и нажмите «Войти» ещё раз.</small>
+</main>
+<script>
+// The code comes after "#", so the hosting never sees it. The destination is fixed: this is not an open redirect.
+const t = location.hash.slice(1), $ = id => document.getElementById(id);
+if (/^[\w-]{8,128}$/.test(t)) {
+  $('b').href = 'tg://resolve?domain=oauth&startapp=' + t;
+  $('a').href = 'https://t.me/oauth?startapp=' + t;
+  $('b').hidden = $('s').hidden = false;
+  location.href = $('b').href;
+} else {
+  $('h').textContent = 'Ссылка устарела';
+  $('p').textContent = 'Вернитесь в бота и нажмите «Войти» ещё раз.';
+}
+</script>
+</body>
+</html>
