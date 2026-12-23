@@ -15,6 +15,8 @@ h1{font-size:22px;margin:16px 0 8px}
 p{margin:0 0 20px}
 .b{display:block;padding:16px;border-radius:14px;background:#0071b8;color:#fff;font-weight:600;text-decoration:none}
 .b:focus-visible{outline:3px solid CanvasText;outline-offset:3px}
+[hidden]{display:none!important}
+.t{margin:14px 0 0;font-variant-numeric:tabular-nums}
 small{display:block;margin-top:18px}
 small a{color:inherit}
 </style>
@@ -25,16 +27,36 @@ small a{color:inherit}
 <h1 id="h">Остался один шаг</h1>
 <p id="p">Откройте Telegram и подтвердите вход кнопкой <b>Log in</b>.</p>
 <a class="b" id="b" hidden>Открыть Telegram</a>
+<p id="t" class="t" role="timer" hidden></p>
 <small id="s" hidden>Не открылось? <a id="a">Попробуйте так</a> или вернитесь в бота и нажмите «Войти» ещё раз.</small>
 </main>
 <script>
 // The code comes after "#", so the hosting never sees it. The destination is fixed: this is not an open redirect.
-const t = location.hash.slice(1), $ = id => document.getElementById(id);
+// "#code.until": the code works about 30 seconds, then the bot's button gets a new one while this page keeps the old.
+const [t, until] = location.hash.slice(1).split('.'), $ = id => document.getElementById(id);
+function old() {
+  $('h').textContent = 'Ссылка обновилась';
+  $('p').innerHTML = 'Она живёт 30 секунд. Вернитесь в бота и нажмите <b>«Войти»</b>, там уже свежая.';
+  $('b').textContent = 'Вернуться в бота';
+  $('b').href = 'tg://resolve?domain=ggiftrentbot';
+  $('t').hidden = true;
+}
 if (/^[\w-]{8,128}$/.test(t)) {
   $('b').href = 'tg://resolve?domain=oauth&startapp=' + t;
   $('a').href = 'https://t.me/oauth?startapp=' + t;
   $('b').hidden = $('s').hidden = false;
-  location.href = $('b').href;
+  if (/^\d{10}$/.test(until)) {
+    const end = Math.min(until * 1000, Date.now() + 30000);  // a phone with a slow clock must not show minutes
+    const tick = () => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      if (left <= 0) return old();
+      $('t').hidden = false;
+      $('t').textContent = 'Ссылка работает ещё ' + left + ' сек.';
+      setTimeout(tick, 250);
+    };
+    tick();
+  }
+  if (!(until * 1000 < Date.now())) location.href = 'tg://resolve?domain=oauth&startapp=' + t;
 } else {
   $('h').textContent = 'Ссылка устарела';
   $('p').textContent = 'Вернитесь в бота и нажмите «Войти» ещё раз.';
